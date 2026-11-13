@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C4 更表自動填補系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif; }
+    .shift-A  { background-color: #c6efce !important; }
+    .shift-P  { background-color: #ffeb9c !important; }
+    .shift-N  { background-color: #b4c6e7 !important; }
+    .shift-O  { background-color: #d9d9d9 !important; }
+    .shift-D  { background-color: #ff6b6b !important; color: white; }
+    .shift-AL, .shift-ML { background-color: #f4b183 !important; }
+    .shift-DE, .shift-ss { background-color: #d5a6bd !important; }
+    .shift-HAOP, .shift-HAOA, .shift-AO { background-color: #c6efce !important; }
+    .fu-header { background-color: #ffff99 !important; font-weight: bold; }
+    table { border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #ccc; padding: 3px 5px; text-align: center; white-space: nowrap; }
+    th { background: #4472c4; color: white; position: sticky; top: 0; z-index: 10; }
+    .name-col { position: sticky; left: 0; background: #f8fafc; z-index: 5; font-weight: 600; text-align: left; min-width: 120px; }
+    .table-wrap { max-height: 65vh; overflow: auto; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Header -->
+    <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+      <h1 class="text-2xl font-bold text-slate-800 mb-1">C4 (PACU / LD) 更表自動填補系統</h1>
+      <p class="text-slate-500 text-sm">上傳初始 Excel → 一鍵運算 → 下載填好的新更表</p>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+      <div class="flex flex-wrap gap-4 items-end">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">1. 上傳初始 Excel</label>
+          <input type="file" id="fileInput" accept=".xlsx,.xls" 
+                 class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+        </div>
+        <div>
+          <button id="btnCompute" disabled
+                  class="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition">
+            2. 開始運算填補
+          </button>
+        </div>
+        <div>
+          <button id="btnDownload" disabled
+                  class="px-6 py-2.5 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition">
+            3. 下載結果 Excel
+          </button>
+        </div>
+        <div id="status" class="text-sm text-slate-600 ml-2"></div>
+      </div>
+
+      <!-- Rules summary -->
+      <div class="mt-5 p-4 bg-slate-50 rounded-lg text-sm text-slate-600">
+        <p class="font-semibold text-slate-700 mb-2">套用規則：</p>
+        <ul class="grid grid-cols-1 md:grid-cols-2 gap-1 list-disc list-inside">
+          <li>每日必要人手：<b>3A + 2P + 1N</b></li>
+          <li>N 後的一天必須為 <b>O</b></li>
+          <li>FU 日子額外需要 <b>1 人 D</b></li>
+          <li>LEUNG Hoi Yan 不計入人手</li>
+          <li>保留原有 AL / ML / DE / HAO / AO / D5 / ss</li>
+          <li>空白更期自動填補以符合人手</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold text-slate-800">更表預覽</h2>
+        <div class="flex gap-2 text-xs">
+          <span class="px-2 py-1 rounded shift-A">A</span>
+          <span class="px-2 py-1 rounded shift-P">P</span>
+          <span class="px-2 py-1 rounded shift-N">N</span>
+          <span class="px-2 py-1 rounded shift-O">O</span>
+          <span class="px-2 py-1 rounded shift-D">D</span>
+          <span class="px-2 py-1 rounded shift-AL">AL/ML</span>
+        </div>
+      </div>
+      <div id="preview" class="table-wrap text-slate-400 text-center py-12">
+        請先上傳 Excel 檔案
+      </div>
+    </div>
+  </div>
+
+  <script src="scheduler.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
