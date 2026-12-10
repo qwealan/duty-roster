@@ -7,7 +7,6 @@
    - 每日必要人手：**3A + 2P + 1N**
    - **N 後的一天必須為 O**
    - **FU 日子額外需要 1 人 D**
-   - LEUNG Hoi Yan 不計入人手
    - 保留原有 AL / ML / DE / HAO / AO / D5 / ss 等特殊更
 3. **下載**填好的新 Excel（含 Shift Summary）
 
